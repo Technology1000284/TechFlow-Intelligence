@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand accent — electric indigo */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  /* Dark surfaces */
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-900: #07071a;
+  --color-surface-800: #0d0d2b;
+  --color-surface-750: #111136;
+  --color-surface-700: #161644;
+  --color-surface-600: #1e1e55;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    @apply bg-surface-900 text-gray-100 antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #07071a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e1e55;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2e2e75;
+  }
+}
+
+@utility gradient-text {
+  @apply bg-gradient-to-r from-brand-400 via-brand-300 to-cyan-400 bg-clip-text text-transparent;
+}
+
+@utility glass-card {
+  @apply rounded-2xl border border-white/10 bg-surface-800/60 backdrop-blur-xl;
+}
