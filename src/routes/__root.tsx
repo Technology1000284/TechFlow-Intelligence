@@ -45,12 +45,14 @@ export const Route = createRootRoute({
     ],
   }),
   notFoundComponent: () => (
-    <div className="flex min-h-dvh items-center justify-center bg-surface-900 text-white">
-      <div className="text-center">
-        <h1 className="text-6xl font-black text-brand-400">404</h1>
-        <p className="mt-4 text-lg text-gray-400">Page not found</p>
-        <a href="/" className="mt-6 inline-block text-brand-400 hover:underline">
-          Return home
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface-900 px-6 text-white">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-500/15 blur-3xl" />
+      <div className="relative text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand-400">TechFlow Intelligence</p>
+        <h1 className="mt-5 text-7xl font-black tracking-tight text-white sm:text-9xl">404</h1>
+        <p className="mt-4 text-lg text-gray-400">That page seems to have taken a different route.</p>
+        <a href="/" className="mt-8 inline-flex rounded-full bg-brand-500 px-6 py-3 font-semibold text-white transition hover:bg-brand-400 hover:shadow-lg hover:shadow-brand-500/25">
+          Back to Home <span className="ml-2" aria-hidden>→</span>
         </a>
       </div>
     </div>
