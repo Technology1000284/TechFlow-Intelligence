@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
 import { SiteFooter, SiteNav } from "~/components/layout";
+import { subscribeEmail } from "~/lib/email";
 import { partners, partnerHref } from "~/lib/partners";
 
 export const Route = createFileRoute("/")({
@@ -69,6 +71,96 @@ const steps = [
       "Receive clear, reasoned technology recommendations with transparent explanations of why each tool fits your needs.",
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/*  Email capture form                                                         */
+/* -------------------------------------------------------------------------- */
+
+type FormStatus = "idle" | "loading" | "success" | "error";
+
+function EmailCaptureForm() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status === "loading" || status === "success") return;
+
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatus("error");
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setStatus("loading");
+    setErrorMessage("");
+    try {
+      await subscribeEmail({ data: trimmed });
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Something went wrong. Please try again.",
+      );
+    }
+  };
+
+  if (status === "success") {
+    return (
+      <div className="mx-auto mt-8 flex max-w-md items-center justify-center gap-2 rounded-full border border-brand-500/30 bg-brand-500/10 px-6 py-3.5 text-sm font-medium text-brand-300">
+        <svg className="h-5 w-5 shrink-0 text-brand-400" fill="currentColor" viewBox="0 0 20 20">
+          <path
+            fillRule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+            clipRule="evenodd"
+          />
+        </svg>
+        Thanks! We&apos;ll be in touch.
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <form
+        className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
+        onSubmit={handleSubmit}
+        noValidate
+      >
+        <input
+          type="email"
+          name="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email"
+          aria-label="Email address"
+          disabled={status === "loading"}
+          className="flex-1 rounded-full border border-white/10 bg-surface-700/80 px-5 py-3 text-sm text-white placeholder:text-gray-500 focus:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition-all hover:bg-brand-400 hover:shadow-xl hover:shadow-brand-500/35 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {status === "loading" ? "Sending…" : "Get Started"}
+        </button>
+      </form>
+      {status === "error" && (
+        <p
+          role="alert"
+          className="mt-3 text-xs font-medium text-red-400"
+        >
+          {errorMessage}
+        </p>
+      )}
+      <p className="mt-3 text-xs text-gray-600">
+        No spam. We&apos;ll notify you when new tools and features launch.
+      </p>
+    </>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Page                                                                      */
@@ -347,25 +439,7 @@ function Home() {
               </p>
 
               {/* Email capture form */}
-              <form
-                className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-                onSubmit={(e) => e.preventDefault()}
-              >
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="flex-1 rounded-full border border-white/10 bg-surface-700/80 px-5 py-3 text-sm text-white placeholder:text-gray-500 focus:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                />
-                <button
-                  type="submit"
-                  className="rounded-full bg-brand-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition-all hover:bg-brand-400 hover:shadow-xl hover:shadow-brand-500/35"
-                >
-                  Get Started
-                </button>
-              </form>
-              <p className="mt-3 text-xs text-gray-600">
-                No spam. We'll notify you when new tools and features launch.
-              </p>
+              <EmailCaptureForm />
             </div>
           </div>
         </div>
